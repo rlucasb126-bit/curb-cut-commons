@@ -1,0 +1,953 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Curb Cut Commons</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: free-roam 3D street scene (left) + skills log and coaching (right); stacks on phones. Same family as Bed to Chair. */
+:root{
+  --bg:#ECEFF3; --surface:#FFFFFF; --surface-2:#F5F7FA; --ink:#17202B; --muted:#5A6677; --line:#D3D9E2;
+  --accent:#2C5C9C; --accent-soft:#DCE6F4; --accent-ink:#FFFFFF;
+  --signal:#9C5A06; --signal-soft:#FBEBD2; --good:#1E7044; --good-soft:#DCF1E4; --bad:#B73C34; --bad-soft:#F8E0DD;
+  --ctl-line:#7B8796;
+  --shadow:0 1px 2px rgba(20,30,45,.06),0 8px 24px rgba(20,30,45,.08);
+  --f-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0F141B; --surface:#18202A; --surface-2:#1E2733; --ink:#E7ECF2; --muted:#9AA6B6; --line:#2B3644;
+  --accent:#78A3E4; --accent-soft:#1F3352; --accent-ink:#0D1622;
+  --signal:#F0A945; --signal-soft:#3A2B14; --good:#55C78F; --good-soft:#163527; --bad:#F2776E; --bad-soft:#3E1E1C;
+  --ctl-line:#738094; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0F141B; --surface:#18202A; --surface-2:#1E2733; --ink:#E7ECF2; --muted:#9AA6B6; --line:#2B3644;
+  --accent:#78A3E4; --accent-soft:#1F3352; --accent-ink:#0D1622;
+  --signal:#F0A945; --signal-soft:#3A2B14; --good:#55C78F; --good-soft:#163527; --bad:#F2776E; --bad-soft:#3E1E1C;
+  --ctl-line:#738094; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); color-scheme:dark }
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 32px}
+.app{max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+p{margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.bar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px}
+.brand h1{font-size:clamp(24px,3.2vw,34px);font-weight:800;line-height:1.1}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-family:var(--f-mono);font-size:11.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.badge.on{background:var(--good-soft);color:var(--good);border-color:transparent;font-weight:700}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media (min-width:1000px){.layout{grid-template-columns:minmax(0,1fr) 360px}}
+.stage-wrap{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stage{position:relative;border-radius:16px;overflow:hidden;background:#BFD9EC;box-shadow:var(--shadow);border:1px solid var(--line);outline:none}
+.stage:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+canvas{display:block;width:100%}
+.toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-family:var(--f-mono);font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;background:#17202B;color:#fff;max-width:calc(100% - 24px);text-align:center;pointer-events:none}
+.toast.good{background:#1F7A4A}.toast.bad{background:#A8362F}.toast.warn{background:#A86508}
+.prompt{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-family:var(--f-mono);font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;background:rgba(23,32,43,.88);color:#fff;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+.prompt button{font:inherit;margin-left:8px;padding:3px 10px;border-radius:6px;border:0;background:#F0A945;color:#17202B;cursor:pointer}
+.focus-hint{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,20,27,.35);border:0;width:100%;color:#fff;font-family:var(--f-mono);font-weight:700;font-size:14px;cursor:pointer}
+.focus-hint span{background:#17202B;padding:10px 16px;border-radius:10px}
+.pad{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.pad button{font-family:var(--f-mono);font-weight:700;font-size:16px;min-width:52px;height:46px;border-radius:10px;border:1px solid var(--ctl-line);border-bottom-width:3px;background:var(--surface);color:var(--ink);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;padding:0 12px}
+.pad button.down{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pad .hint{width:100%;text-align:center;font-size:13px;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.pt{display:flex;gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.pt .av{width:40px;height:40px;border-radius:50%;background:var(--signal-soft);color:var(--signal);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:18px;flex:none}
+.pt .who{font-weight:700;line-height:1.2}.pt .dx{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.panel h2{font-size:20px;line-height:1.2}
+.coach{font-size:15px;padding:12px 14px;border-radius:10px;background:var(--accent-soft);min-height:48px}
+.skills{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.skills li{display:block}
+.skills button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;font-size:14px;color:var(--ink);background:transparent;padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.skills button:hover{border-color:var(--ctl-line)}
+.skills button b{font-family:var(--f-mono);font-size:11px;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);flex:none}
+.skills li.done button{color:var(--ink)}.skills li.done b{background:var(--good);color:var(--surface);border-color:var(--good)}
+.skills li.locked button{color:var(--muted)}.skills li.now button{background:var(--signal-soft)}
+.skills button small{margin-left:auto;font-family:var(--f-mono);font-size:10.5px;color:var(--muted)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:14px;align-items:center;color:var(--muted)}
+kbd{font-family:var(--f-mono);font-weight:700;font-size:12.5px;min-width:26px;height:26px;padding:0 6px;display:inline-grid;place-items:center;border-radius:6px;border:1px solid var(--line);border-bottom-width:3px;background:var(--surface-2);color:var(--ink)}
+.btn{font-family:var(--f-display);font-weight:700;font-size:16px;padding:10px 18px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer;align-self:flex-start}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+h2[tabindex="-1"]:focus{outline:none}
+h2[tabindex="-1"]:focus-visible{outline:3px solid var(--signal);outline-offset:3px;border-radius:4px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.a11y-bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
+.a11y-bar label{display:flex;gap:8px;align-items:center}
+.a11y-bar select{font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--ctl-line);background:var(--surface);color:var(--ink)}
+.btn.sm{font-size:14px;padding:6px 12px}
+.desc{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.desc h2{font-size:13px;font-family:var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.desc .log{font-weight:700}
+.paused{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,20,27,.78);color:#fff;font-family:var(--f-display);font-size:24px;font-weight:800;text-align:center;padding:16px}
+.a11y-report{position:fixed;right:16px;bottom:16px;z-index:80;max-width:min(520px,calc(100vw - 32px));max-height:60vh;overflow:auto;background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:14px;font-size:13px}
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(10,16,26,.5);padding:16px;overflow-y:auto}
+.modal-card{background:var(--surface);color:var(--ink);border-radius:18px;max-width:580px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.35);border:1px solid var(--line)}
+.modal-card h2{font-size:clamp(24px,4vw,30px);line-height:1.1;font-weight:800}
+.fact{background:var(--surface-2);border-radius:10px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.fact .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.goal{border:1px solid var(--signal);background:var(--signal-soft);border-radius:10px;padding:10px 12px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:14px}
+ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand"><span class="eyebrow">Wheelchair skills · free roam</span><h1>Curb Cut Commons</h1></div>
+    <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+    <div class="badges" id="badges"></div>
+    <div class="a11y-bar">
+      <button type="button" class="btn ghost sm" id="pauseBtn" aria-pressed="false">Pause (P)</button>
+      <label for="speedSel">Game speed <select id="speedSel"><option value="1">Standard</option><option value="0.67">Extended time (1.5× longer)</option><option value="0.5">Relaxed (2× longer)</option></select></label>
+      <button type="button" class="btn sm" id="axeBtn">Run accessibility check</button>
+    </div></div>
+  </header>
+  <main class="layout">
+    <section class="stage-wrap">
+      <div class="stage" id="stage">
+        <canvas id="cv" role="img" aria-label="Game scene: third-person view of Dana in a manual wheelchair on a neighborhood street. A text description is below the scene." aria-describedby="sceneDesc"></canvas>
+        <div class="paused" id="pausedOverlay" hidden>Paused<br>Press P or Resume to continue</div>
+        <div class="toast" id="toast" hidden></div>
+        <div class="prompt" id="prompt" hidden></div>
+        <button type="button" class="focus-hint" id="focusHint" hidden><span>Click or tap here to use the keyboard controls</span></button>
+      </div>
+      <section class="desc" aria-labelledby="descH">
+        <h2 id="descH">What’s happening</h2>
+        <p id="sceneDesc">Loading the scene.</p>
+        <p>Latest: <span class="log" id="liveLog" role="status" aria-live="polite">Nothing yet.</span></p>
+      </section>
+      <div class="pad" id="pad">
+        <button type="button" data-k="ArrowLeft" aria-label="Steer left (left arrow)" aria-pressed="false">←</button>
+        <button type="button" data-k="ArrowUp" aria-label="Push the handrims (up arrow, hold)" aria-pressed="false">↑ push</button>
+        <button type="button" data-k="ArrowDown" aria-label="Brake or pull back (down arrow)" aria-pressed="false">↓</button>
+        <button type="button" data-k="ArrowRight" aria-label="Steer right (right arrow)" aria-pressed="false">→</button>
+        <button type="button" data-k=" " aria-label="Pop casters or wheelie (Space)" aria-pressed="false">Pop</button>
+        <button type="button" data-k="f" aria-label="Lean forward (F, hold)" aria-pressed="false">F lean</button>
+        <button type="button" data-k="Enter" aria-label="Start the station at this ring (Enter)" aria-pressed="false">Start</button>
+        <button type="button" data-k="c" aria-label="Switch camera view (C)" aria-pressed="false">Camera</button>
+        <p class="hint">Keyboard or these buttons. To hold a button from the keyboard, Tab to it and hold Space. Esc leaves a station; P pauses.</p>
+      </div>
+    </section>
+    <aside class="panel">
+      <div class="pt"><div class="av">D</div><div><div class="who">Dana, 34</div><div class="dx">T8 AIS A · manual wheelchair</div></div></div>
+      <div id="stationBox" style="display:flex;flex-direction:column;gap:10px">
+        <p class="eyebrow" id="sEyebrow">Free roam</p>
+        <h2 id="sTitle" tabindex="-1">Roll around the block</h2>
+        <div class="coach" id="coach" aria-live="polite">Roll to a numbered ring and press Enter to start that skill. Pop a wheelie anytime once you’ve earned it at ring 2.</div>
+        <div class="row" id="sActions"></div>
+      </div>
+      <div><h2 class="eyebrow" id="skillsH" style="margin-bottom:6px;font-family:var(--f-mono);font-size:11.5px">Skills · go to a ring</h2><ul class="skills" id="skills" aria-labelledby="skillsH"></ul></div>
+      <div class="keys">
+        <kbd>↑</kbd><span>Push the handrims (hold for a long stroke)</span>
+        <kbd>↓</kbd><span>Brake with your palms / pull back</span>
+        <kbd>← →</kbd><span>Steer (push one rim harder)</span>
+        <kbd>Space</kbd><span>Pop the casters. Once wheelies are unlocked, a pop from a stop or slow roll becomes a wheelie you can hold</span>
+        <kbd>F</kbd><span>Lean head and trunk forward (hold)</span>
+        <kbd>Enter</kbd><span>Start the station you’re at</span>
+      </div>
+    </aside>
+  </main>
+</div>
+<div class="modal" id="modal" hidden><div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalH"></div></div>
+
+<script>
+document.documentElement.lang='en';
+(()=>{
+/* ================= math ================= */
+const D=Math.PI/180, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), lerp=(a,b,t)=>a+(b-a)*t;
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.hypot(a[0],a[1],a[2]), norm=a=>{const l=len(a)||1;return mul(a,1/l);};
+const angDiff=(a,b)=>{let d=(a-b)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d;};
+const $=id=>document.getElementById(id);
+
+/* ================= world ================= */
+const WEST=0.15, EAST=0.10;
+const CUTW={z0:19,z1:21.5,x0:-0.9};   // steep curb cut, west (1:6)
+const CUTE={z0:-2,z1:0.5,x1:9.2};     // gentle curb cut, east (1:12)
+const PORCH={x0:-17,x1:-11,z0:-10,z1:-6,h:0.65}, RAMP={x0:-15.2,x1:-12.8,z0:-6,z1:0};
+function ground(x,z){
+  if(x<0){
+    if(z>=CUTW.z0&&z<=CUTW.z1&&x>CUTW.x0)return WEST*(-x/0.9);
+    if(x>=PORCH.x0&&x<=PORCH.x1&&z>=PORCH.z0&&z<PORCH.z1)return PORCH.h;
+    if(x>=RAMP.x0&&x<=RAMP.x1&&z>=RAMP.z0&&z<=RAMP.z1)return PORCH.h-(PORCH.h-WEST)*((z-RAMP.z0)/(RAMP.z1-RAMP.z0));
+    return WEST;
+  }
+  if(x<8)return 0;
+  if(z>=CUTE.z0&&z<=CUTE.z1&&x<CUTE.x1)return EAST*(x-8)/1.2;
+  return EAST;
+}
+const TREES=[[-7,4],[-7,-2],[-18,14],[-18,24],[-7,16],[12,-8],[12,8],[12,20],[-3,-4],[11,-28],[-12,24]];
+const SOLIDS=[ // axis boxes blocking movement: x0,x1,z0,z1
+  [-20,-8,-30,-10],[13,19,-24,-14],[14,19,-6,4],[14,19,12,24]];
+function blocked(x,z){
+  if(x<-19.6||x>19.6||z<-29.6||z>29.6)return true;
+  for(const b of SOLIDS)if(x>b[0]-0.3&&x<b[1]+0.3&&z>b[2]-0.3&&z<b[3]+0.3)return true;
+  for(const t of TREES)if(Math.hypot(x-t[0],z-t[1])<0.55)return true;
+  // ramp rails
+  if(z>RAMP.z0&&z<RAMP.z1+0.2&&(Math.abs(x-RAMP.x0)<0.12||Math.abs(x-RAMP.x1)<0.12))return true;
+  return false;
+}
+
+/* ================= renderer (canvas 2D perspective) ================= */
+const cv=$('cv'), ctx=cv.getContext('2d');
+let W=900,H=520,FL=600;
+function resize(){const w=cv.parentElement.clientWidth;W=w;H=Math.round(Math.max(Math.min(w*0.6,640),300));const dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);FL=H/(2*Math.tan(28*D));}
+const CAM={p:[0,3,0],f:[0,0,1],r:[1,0,0],u:[0,1,0]};
+function setCam(pos,target){CAM.p=pos;CAM.f=norm(sub(target,pos));CAM.r=norm(cross([0,1,0],CAM.f));CAM.u=cross(CAM.f,CAM.r);}
+const toC=p=>{const d=sub(p,CAM.p);return [dot(d,CAM.r),dot(d,CAM.u),dot(d,CAM.f)];};
+const NEAR=0.12;
+const prj=c=>[W/2+c[0]/c[2]*FL,H/2-c[1]/c[2]*FL];
+function clipNear(cs){const out=[];for(let i=0;i<cs.length;i++){const a=cs[i],b=cs[(i+1)%cs.length];const ai=a[2]>NEAR,bi=b[2]>NEAR;
+  if(ai)out.push(a); if(ai!==bi){const t=(NEAR-a[2])/(b[2]-a[2]);out.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t),NEAR]);}}return out;}
+const SUN=norm([-0.45,0.8,-0.35]), SKY=[191,217,236];
+function hex2rgb(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
+function shade(rgb,n,dist){const k=n?0.72+0.32*Math.max(0,dot(n,SUN)):1;const f=clamp((dist-30)/45,0,0.7);
+  return `rgb(${Math.round(lerp(rgb[0]*k,SKY[0],f))},${Math.round(lerp(rgb[1]*k,SKY[1],f))},${Math.round(lerp(rgb[2]*k,SKY[2],f))})`;}
+function fillPoly(pts,rgb,n,stroke){
+  if(n&&dot(n,sub(CAM.p,pts[0]))<0)return;
+  const cs=clipNear(pts.map(toC)); if(cs.length<3)return;
+  const ps=cs.map(prj); ctx.beginPath(); ps.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])); ctx.closePath();
+  let cz=0;cs.forEach(c=>cz+=c[2]);cz/=cs.length; ctx.fillStyle=shade(rgb,n,cz); ctx.fill();
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
+}
+// static scene description
+const GROUND=[], OBJ=[];
+const C={asph:hex2rgb('#4B4F57'),asph2:hex2rgb('#43474E'),walk:hex2rgb('#CFCAC0'),walkE:hex2rgb('#D6D1C7'),curb:hex2rgb('#B4AFA6'),grass:hex2rgb('#86B35C'),
+  line:hex2rgb('#F1ECDF'),yel:hex2rgb('#E2B53A'),brick:hex2rgb('#B9775A'),roof:hex2rgb('#5E6470'),houseA:hex2rgb('#E7DCC5'),houseB:hex2rgb('#9DB7C9'),
+  porch:hex2rgb('#C3BDB2'),rail:hex2rgb('#5D6672'),trunk:hex2rgb('#6E4B32'),leaf:hex2rgb('#4E8C49'),leaf2:hex2rgb('#5E9E52'),door:hex2rgb('#2E5C7A'),win:hex2rgb('#A9CDE3'),
+  ring:hex2rgb('#1D6F69'),ringDone:hex2rgb('#1E7044'),ringLock:hex2rgb('#4F5A68'),track:hex2rgb('#E9E4D8'),cone:hex2rgb('#E8632B'),bench:hex2rgb('#7A5B3E'),stop:hex2rgb('#C0392B')};
+const quadY=(x0,x1,z0,z1,y,col)=>GROUND.push({pts:[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]],col,n:[0,1,0]});
+function vface(a,b,y0,y1,col,n){GROUND.push({pts:[[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],col,n});}
+function box(x0,x1,y0,y1,z0,z1,col,top){
+  const faces=[[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[0,0,-1]],[[x1,y0,z1],[x0,y0,z1],[x0,y1,z1],[x1,y1,z1],[0,0,1]],
+    [[x0,y0,z1],[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[-1,0,0]],[[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[1,0,0]],
+    [[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],[0,1,0]]];
+  faces.forEach((f,i)=>OBJ.push({pts:f.slice(0,4),n:f[4],col:i===4&&top?top:col}));
+}
+function buildWorld(){
+  // street + markings
+  quadY(0,8,-30,30,0,C.asph);
+  for(let z=-29;z<30;z+=4)quadY(3.92,4.08,z,z+2,0.002,C.yel);
+  for(let x=0.6;x<7.6;x+=0.9)quadY(x,x+0.5,9.5,12.5,0.002,C.line);
+  // east sidewalk (0.10) around the gentle curb cut
+  quadY(8,20,-30,CUTE.z0,EAST,C.walkE); quadY(8,20,CUTE.z1,30,EAST,C.walkE); quadY(CUTE.x1,20,CUTE.z0,CUTE.z1,EAST,C.walkE);
+  GROUND.push({pts:[[8,0,CUTE.z0],[CUTE.x1,EAST,CUTE.z0],[CUTE.x1,EAST,CUTE.z1],[8,0,CUTE.z1]],col:C.walkE,n:norm([-0.1,1.2,0])});
+  quadY(12,20,-30,30,EAST+0.001,C.grass);
+  for(let z=-29;z<30;z+=1.5)quadY(8,12,z,z+0.03,EAST+0.002,C.curb);
+  // west sidewalk (0.15) around the steep curb cut
+  quadY(-20,0,-30,CUTW.z0,WEST,C.walk); quadY(-20,0,CUTW.z1,30,WEST,C.walk); quadY(-20,CUTW.x0,CUTW.z0,CUTW.z1,WEST,C.walk);
+  GROUND.push({pts:[[CUTW.x0,WEST,CUTW.z0],[0,0,CUTW.z0],[0,0,CUTW.z1],[CUTW.x0,WEST,CUTW.z1]],col:C.walk,n:norm([0.15,0.9,0])});
+  for(let z=-29;z<30;z+=1.5)if(z<CUTW.z0-0.1||z>CUTW.z1)quadY(-8,0,z,z+0.03,WEST+0.002,C.curb);
+  quadY(-20,-16,-6,30,WEST+0.001,C.grass); quadY(-16,-15.4,2,30,WEST+0.001,C.grass);
+  // curb faces
+  vface([0,-30],[0,CUTW.z0],0,WEST,C.curb,[1,0,0]); vface([0,CUTW.z1],[0,30],0,WEST,C.curb,[1,0,0]);
+  vface([8,CUTE.z1],[8,30],0,EAST,C.curb,[-1,0,0]); vface([8,-30],[8,CUTE.z0],0,EAST,C.curb,[-1,0,0]);
+  // push track (station 1)
+  quadY(-6.2,-3.8,-28,-7,WEST+0.003,C.track);
+  for(let z=-28;z<=-7.9;z+=5)quadY(-6.2,-3.8,z,z+0.12,WEST+0.004,C.line);
+  quadY(-6.2,-3.8,-8.12,-8,WEST+0.004,C.stop);
+  // wheelie pad (station 2)
+  const pad=[];for(let i=0;i<24;i++){const a=i/24*Math.PI*2;pad.push([-11+Math.cos(a)*2.3,WEST+0.003,12+Math.sin(a)*2.3]);}GROUND.push({pts:pad,col:hex2rgb('#D9C9A3'),n:[0,1,0]});
+  // porch + ramp (terrain layer)
+  vface([PORCH.x0,PORCH.z1],[RAMP.x0,PORCH.z1],WEST,PORCH.h,C.porch,[0,0,1]); vface([RAMP.x1,PORCH.z1],[PORCH.x1,PORCH.z1],WEST,PORCH.h,C.porch,[0,0,1]);
+  vface([PORCH.x1,PORCH.z1],[PORCH.x1,PORCH.z0],WEST,PORCH.h,C.porch,[1,0,0]); vface([PORCH.x0,PORCH.z0],[PORCH.x0,PORCH.z1],WEST,PORCH.h,C.porch,[-1,0,0]);
+  GROUND.push({pts:[[RAMP.x1,WEST,RAMP.z1],[RAMP.x1,PORCH.h,RAMP.z0],[RAMP.x1,WEST,RAMP.z0]],col:C.porch,n:[1,0,0]});
+  GROUND.push({pts:[[RAMP.x0,WEST,RAMP.z0],[RAMP.x0,PORCH.h,RAMP.z0],[RAMP.x0,WEST,RAMP.z1]],col:C.porch,n:[-1,0,0]});
+  quadY(PORCH.x0,PORCH.x1,PORCH.z0,PORCH.z1,PORCH.h,C.porch);
+  GROUND.push({pts:[[RAMP.x0,PORCH.h,RAMP.z0],[RAMP.x1,PORCH.h,RAMP.z0],[RAMP.x1,WEST,RAMP.z1],[RAMP.x0,WEST,RAMP.z1]],col:hex2rgb('#BDB7AB'),n:norm([0,1,0.083])});
+  quadY(RAMP.x0+0.1,RAMP.x1-0.1,-3.08,-2.92,lerp(PORCH.h,WEST,0.5)+0.004,C.stop);
+  // ramp rails
+  for(const x of [RAMP.x0,RAMP.x1]){OBJ.push({line:[[x,PORCH.h+0.9,RAMP.z0],[x,WEST+0.9,RAMP.z1]],w:0.05,col:C.rail});
+    for(const z of [RAMP.z0,-4,-2,RAMP.z1]){const y=ground(lerp(RAMP.x0,RAMP.x1,0.5),Math.min(z,RAMP.z1-0.01));OBJ.push({line:[[x,y,z],[x,y+0.9,z]],w:0.05,col:C.rail});}}
+  // buildings
+  box(-20,-8,WEST,3.6,-30,-10,C.brick,C.roof);
+  OBJ.push({pts:[[-15,PORCH.h,-9.93],[-13,PORCH.h,-9.93],[-13,2.8,-9.93],[-15,2.8,-9.93]],n:[0,0,1],col:C.door});
+  OBJ.push({pts:[[-11,1.4,-9.93],[-9,1.4,-9.93],[-9,2.8,-9.93],[-11,2.8,-9.93]],n:[0,0,1],col:C.win});
+  OBJ.push({pts:[[-19,1.4,-9.93],[-17.5,1.4,-9.93],[-17.5,2.8,-9.93],[-19,2.8,-9.93]],n:[0,0,1],col:C.win});
+  box(13,19,EAST,3.2,-24,-14,C.houseA,C.roof); box(14,19,EAST,3.0,-6,4,C.houseB,C.roof); box(14,19,EAST,3.2,12,24,C.houseA,C.roof);
+  box(-19,-17,WEST,WEST+0.45,4,4.6,C.bench); box(-6.6,-6.0,WEST,WEST+0.45,22,24,C.bench);
+  for(const t of TREES){const y=ground(t[0],t[1]);OBJ.push({line:[[t[0],y,t[1]],[t[0],y+1.8,t[1]]],w:0.22,col:C.trunk});OBJ.push({ball:[t[0],y+2.6,t[1]],r:1.25,col:C.leaf});}
+  for(const p of [[-0.6,-20],[-0.6,0],[-0.6,26],[8.6,-12],[8.6,14]]){const y=ground(p[0],p[1]);OBJ.push({line:[[p[0],y,p[1]],[p[0],y+4,p[1]]],w:0.09,col:C.rail});OBJ.push({ball:[p[0],y+4.05,p[1]],r:0.2,col:hex2rgb('#F4E6B8')});}
+}
+
+/* ================= Dana + chair state ================= */
+const Lc=0.42, R=0.3, PUSH_A=1.3;
+const S={x:-10,z:6,th:Math.PI,v:0,w:0,phi:0,phid:0,hr:WEST,hc:WEST,wheel:0,lean:0,head:0,
+  hand:{ph:'ready',a:-60,t:0,s:-60,e:-60,dur:0.5},pushes:0,strokes:[],strain:0,climb:0,turnAcc:0,descend:null,safe:null,failT:0};
+const SK={wheelie:false};
+const down=new Set();
+const fwdOf=th=>[Math.sin(th),0,Math.cos(th)];
+const casterXZ=()=>{const f=fwdOf(S.th);return [S.x+f[0]*Lc,S.z+f[2]*Lc];};
+let station=null;
+
+/* ================= UI helpers ================= */
+let toastT=0;
+function announce(t){const l=$('liveLog');if(l)l.textContent=t;}
+function toast(msg,kind='',ms=1600){announce(msg);const t=$('toast');t.textContent=msg;t.className='toast '+kind;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,ms);}
+function coach(html){$('coach').innerHTML=html;}
+const modal=$('modal'), modalCard=$('modalCard');
+function openModal(html){modalCard.innerHTML=html;modal.hidden=false;const h=modalCard.querySelector('h2');if(h){h.id='modalH';h.tabIndex=-1;h.focus();}}
+function closeModal(){modal.hidden=true;focusView();}
+function focusView(){if(modal.hidden){const h=$('sTitle');h.focus({preventScroll:true});}}
+modal.addEventListener('keydown',e=>{ if(e.key!=='Tab')return; const f=[...modalCard.querySelectorAll('button,select,[href]')].filter(x=>!x.disabled); if(!f.length)return;
+  const i=f.indexOf(document.activeElement); if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();} else if(!e.shiftKey&&(i===f.length-1||i===-1)){e.preventDefault();f[0].focus();} });
+
+/* ================= hands & propulsion ================= */
+function startStroke(){
+  const h=S.hand; const fromBack=h.ph==='ready';
+  h.s=h.ph==='ready'?-60:h.a; h.ph='push'; S.pushes++;
+  const castersUpOnCurb=S.phi<0.02&&S.hc>S.hr+0.03;
+  S.climbStroke=castersUpOnCurb&&down.has('f')&&h.s<=-45;
+  ev('strokeStart',{fromBack:h.s<=-45,castersUpOnCurb});
+  const g=gradeHere();
+  if(g>0.04&&!down.has('f')&&S.phi<0.02){S.phid+=2.6*g/0.083;ev('tipRisk',{});}
+}
+function endStroke(){
+  const h=S.hand; h.e=h.a; h.ph='recover'; h.t=0; const L=h.e-h.s; S.strokes.push(L); if(S.strokes.length>40)S.strokes.shift();
+  const g=gradeHere(); h.dur=g>0.04?0.18+0.42*clamp(L/120,0,1):0.5;
+  S.strain+=4+16*Math.max(0,1-L/110); if(S.climbStroke){S.climb=0.35;S.climbStroke=false;} ev('strokeEnd',{L});
+}
+function handsUpdate(dt){
+  const h=S.hand, push=down.has('ArrowUp');
+  if(!push)h.hold=false;
+  if(push&&!h.hold&&(h.ph==='ready'||h.ph==='recover')){startStroke();h.hold=true;}
+  if(h.ph==='push'){
+    h.a+=dt*(120+Math.max(0,S.v)*35);
+    if(!push||h.a>=60){h.a=Math.min(h.a,60);endStroke();}
+  } else if(h.ph==='recover'){
+    h.t+=dt; h.a=lerp(h.e,-60,clamp(h.t/h.dur,0,1)); if(h.t>=h.dur){h.ph='ready';h.a=-60;}
+  }
+  S.strain=Math.max(0,S.strain-dt*2.4);
+}
+// slope of the ground under the chair along its heading; curb steps don't count as slope
+function gradeHere(){const f=fwdOf(S.th);const a=ground(S.x+f[0]*0.2,S.z+f[2]*0.2),b=ground(S.x-f[0]*0.2,S.z-f[2]*0.2);const d=a-b;return Math.abs(d)>0.07?0:d/0.4;}
+
+/* ================= physics ================= */
+function stepChair(dt){
+  if(S.failT>0){S.failT-=dt;return;}
+  handsUpdate(dt);
+  const f=fwdOf(S.th), pushing=S.hand.ph==='push';
+  let a=0;
+  if(pushing)a+=PUSH_A*(1+Math.max(0,gradeHere())*6);
+  const brake=down.has('ArrowDown');
+  const g=gradeHere(); let hold=false;
+  if(brake){ if(S.v>0.05)a-=S.phi>0.02?0.6:3.0; else if(Math.abs(g)>0.02){hold=true;} else a-=1.1; }
+  // gravity along slope (on four wheels or wheelie); palms holding the rims stop the chair on a slope
+  if(!hold)a-=9.81*g*0.7;
+  // rolling resistance
+  if(Math.abs(S.v)>0.01)a-=Math.sign(S.v)*(0.22+0.05*S.v*S.v);
+  // steering
+  const st=(down.has('ArrowLeft')?1:0)-(down.has('ArrowRight')?1:0);
+  if(st){ if(Math.abs(S.v)<0.15)S.w=st*1.4*(-1); else {S.w=-st*(pushing?0.95:0.7)*Math.min(1.2,Math.abs(S.v)+0.3);a-=Math.sign(S.v)*0.4;} }
+  else S.w*=Math.exp(-10*dt);
+  // braking can't reverse direction by itself on a slope beyond pulling back
+  let nv=hold?0:S.v+a*dt;
+  if(brake&&S.v>0&&nv<0&&g<=0.01)nv=0;
+  S.v=clamp(nv,-1.0,3.2);
+  // wheelie / caster dynamics
+  if(S.phi>0||S.phid>0){
+    if(SK.wheelie&&S.popMode==='wheelie'){
+      let u=0; if(pushing)u+=2.6; if(brake)u-=4.5;
+      S.phid+=(3*(S.phi-0.21)-3*S.phid+u)*dt;
+    } else S.phid+=(-10*S.phi-3*S.phid)*dt;
+    S.phi+=S.phid*dt;
+    if(S.phi<=0){ if(S.phid<-1.4)ev('casterSlam',{}); S.phi=0;S.phid=0; landCasters(); }
+    if(S.phi>0.62){ev('fallBack',{});}
+  }
+  S.lean=lerp(S.lean,down.has('f')?1:0,Math.min(1,dt*9)); S.head*=Math.exp(-5*dt);
+  S.climb=Math.max(0,S.climb-dt);
+  // propose motion
+  const nth=S.th+S.w*dt, nf=fwdOf(nth), nx=S.x+nf[0]*S.v*dt, nz=S.z+nf[2]*S.v*dt;
+  moveTo(nx,nz,nth,dt);
+  S.wheel+=S.v*dt/R;
+  // heights ease
+  if(S.descend){S.descend.t+=dt;S.hr=lerp(S.descend.h0,S.descend.h1,clamp(S.descend.t/S.descend.d,0,1));if(S.descend.t>=S.descend.d)S.descend=null;}
+  // safe spot
+  if(!S.descend&&S.phi===0&&Math.abs(S.hc-S.hr)<0.01){S.safeT=(S.safeT||0)+dt;if(S.safeT>0.6){S.safe={x:S.x,z:S.z,th:S.th,hr:S.hr};S.safeT=0;}}
+}
+function landCasters(){const c=casterXZ();const gc=ground(c[0],c[1]);S.hc=gc; if(gc>S.hr+0.03)ev('castersOnCurb',{});}
+function edgeNormalAt(x,z){return ground(x+0.3,z)>ground(x-0.3,z)?[1,0]:[-1,0];}
+function alignToX(th){const fx=Math.sin(th);return Math.acos(clamp(Math.abs(fx),0,1))/D;} // degrees off the curb normal (curbs run along z)
+function moveTo(nx,nz,nth,dt){
+  if(blocked(nx,nz)||blocked(nx+Math.sin(nth)*Lc,nz+Math.cos(nth)*Lc)){if(Math.abs(S.v)>0.3)toast('Bump! Steer around it.','warn',900);S.v=0;S.w=0;return;}
+  const lifted=S.phi>0.02, f=fwdOf(nth);
+  const cx=nx+f[0]*Lc, cz=nz+f[2]*Lc, gR=ground(nx,nz), gC=ground(cx,cz);
+  const rearH=S.descend?S.descend.h1:S.hr;
+  // steep curb-cut bottom: footplates bottom out on four wheels
+  const pc=casterXZ();
+  if(!lifted&&S.v>0.15&&pc[1]>CUTW.z0&&pc[1]<CUTW.z1&&pc[0]<0&&cx>=0){fail('bottomOut');return;}
+  // ---- casters
+  if(!lifted){
+    const dc=gC-S.hc;
+    if(dc>0.03){ fail(S.v>1.0?'casterHitFast':'casterHit',true); return; }
+    if(dc<-0.03){
+      const turning=Math.abs(S.w)>0.6&&Math.abs(S.v)<0.3&&S.hc>rearH+0.03;
+      if(S.v>0.02&&!turning){ fail('casterDrop',true); return; }
+      // backing or pivoting with casters on the curb, rear already down
+      if(turning){ S.turnAcc+=Math.abs(S.w*dt); if(S.turnAcc>0.4){ S.turnAcc=0; S.hc=gC; ev('castersDownTurn',{}); } else {S.th=nth; S.v=0; return;} }
+      else { S.v=0; toast('Footplates would catch on the curb. Turn in a tight arc to lower the casters.','warn',2200); ev('footplateCatch',{}); return; }
+    } else S.hc=gC;
+    if(Math.abs(S.hc-rearH)>0.03&&Math.abs(S.w)>0.6&&S.v<=0.05&&S.hc>rearH){ // turning with casters up on the curb
+      S.turnAcc+=Math.abs(S.w*dt); if(S.turnAcc>0.42){S.turnAcc=0; const n=edgeNormalAt(cx,cz); S.x-=n[0]*0.5; S.z-=n[1]*0.5; S.hc=ground(...casterXZ()); ev('castersDownTurn',{}); return;}
+    }
+  } else {
+    const air=rearH+Lc*Math.sin(S.phi);
+    const overHigher=gC>rearH+0.03;
+    if(overHigher&&ground(pc[0],pc[1])<gC-0.03&&air<gC-0.035){ fail(S.v>1.0?'casterHitFast':'casterHit',true); return; } // hit the curb face
+    if(overHigher&&air<=gC+0.005&&S.phid<0){ S.phi=0;S.phid=0;S.hc=gC; ev('castersOnCurb',{}); } // casters set down on top of the curb
+  }
+  // ---- rear wheels
+  const dr=gR-rearH;
+  if(dr>0.03){
+    let castersUp=S.hc>=gR-0.01&&!lifted;
+    // popped a little late: casters are already over the curb top when the rear wheels arrive, so set them down
+    if(S.v>=0.7&&lifted&&gC>=gR-0.01){S.phi=0;S.phid=0;S.hc=gC;castersUp=true;ev('castersOnCurb',{});}
+    if(S.v>0&&castersUp){
+      if(S.climb>0||(S.climbStroke&&S.hand.ph==='push')){ S.descend={h0:S.hr,h1:gR,t:0,d:0.35}; S.v=0.45; S.climb=0; S.climbStroke=false; ev('rearUp',{method:'stationary'}); }
+      else if(S.v>=0.7&&down.has('f')){ S.descend={h0:S.hr,h1:gR,t:0,d:0.22}; S.v*=0.5; ev('rearUp',{method:'momentum'}); }
+      else if(S.v>=0.7){ S.v=0; S.phid=-0.2; toast('No lean: the rear wheels bounced off the curb. Lean forward (F) as they hit.','warn',2200); ev('rearStall',{noLean:true}); return; }
+      else { S.v=0; ev('rearStall',{}); return; }
+    } else { const back=S.v<0; S.v=0; if(back)toast('That’s a curb behind you.','warn'); else {toast(lifted?'Rear wheels hit the curb before the casters landed on it':'Rear wheels hit the curb','warn',1500);ev('rearHit',{});} return; }
+  } else if(dr<-0.03){
+    const al=alignToX(nth);
+    if(S.v<0){
+      if(!down.has('f')){fail('tipBack');return;}
+      if(al>9){fail('tipSide');return;}
+      S.descend={h0:S.hr,h1:gR,t:0,d:0.5}; S.v=-0.2; ev('rearDown',{method:'backward'});
+    } else {
+      if(lifted&&S.phi>=0.08){ if(al>9){fail('tipSide');return;} S.descend={h0:S.hr,h1:gR,t:0,d:0.18}; ev('rearDown',{method:'wheelie'}); }
+      else { fail('castersFirst'); return; }
+    }
+  }
+  S.x=nx;S.z=nz;S.th=nth;
+  if(!S.descend)S.hr=gR;
+}
+function pop(){
+  if(S.failT>0)return;
+  if(S.phi>0.02){return;}
+  const back=S.hand.ph==='ready'||(S.hand.ph==='recover'&&S.hand.t>S.hand.dur*0.7);
+  S.popMode=SK.wheelie&&Math.abs(S.v)<0.6?'wheelie':'caster';
+  S.phid+=S.popMode==='wheelie'?(back?1.25:0.7):(back?3.5:1.7); S.v+=0.24; S.head=1;
+  const c=casterXZ();
+  ev('pop',{back,v:S.v,cx:c[0],cz:c[1]});
+  if(!back)toast('Weak pop: start with your hands well back on the handrims.','warn',1800);
+}
+const FAILS={
+  bottomOut:['Footplates bottomed out','On a steep curb cut, the footplates strike the street at the abrupt bottom and the chair stops dead. Descend steep cuts in a wheelie.'],
+  casterHit:['Casters hit the curb','The casters ran into the curb face. Pop them up onto the curb first.'],
+  casterHitFast:['Casters slammed into the curb','Hitting a curb at speed with the casters down pitches you forward out of the chair. Pop the casters just before the curb.'],
+  casterDrop:['Casters would drop off the curb','Rolling forward off a curb on four wheels tips the chair forward. Go down backward or in a wheelie.'],
+  tipBack:['Tipping backward','Backing off a curb without leaning forward can tip the chair over backward. Hold F to lean your head and trunk forward.'],
+  tipSide:['Wheels not square to the curb','One wheel dropped before the other, which risks a fall to the side. Line the wheels up square to the curb edge.'],
+  castersFirst:['Casters dropped first','The casters came down before the rear wheels landed. Keep the casters up until the rear wheels are down.'],
+  fallBack:['Fell over backward','You tipped past the balance point. In a wheelie, pull back on the rims (↓) to bring the casters down.'],
+  rollBack:['Rolled back down the ramp','Between pushes you rolled back too far. On a slope, use shorter strokes and reposition your hands quickly.'],
+  tooFast:['Lost control on the way down','You picked up too much speed. Keep resisting the handrims (↓) for the entire length of the slope.']
+};
+function fail(kind,soft){
+  const m=FAILS[kind]; S.v=0; S.w=0;
+  if(soft){toast(m[0],'bad',1700);coach(`<b>${m[0]}.</b> ${m[1]}`);ev('fail',{kind,soft:true});return;}
+  S.failT=1.1; S.phi=0;S.phid=0; toast(m[0]+'. Your spotter caught you.','bad',2200); coach(`<b>${m[0]}.</b> ${m[1]}`);
+  ev('fail',{kind});
+  setTimeout(()=>{const p=station&&station.respawn?station.respawn:S.safe; if(p){S.x=p.x;S.z=p.z;S.th=p.th;S.hr=ground(p.x,p.z);S.hc=ground(...casterXZ());S.descend=null;S.v=0;}},700);
+}
+
+/* ================= events → stations ================= */
+function ev(type,data){
+  if(type==='strokeEnd'){const L=data.L; if(!station||station.id==='push'){ if(L>=95)toast('Long, smooth stroke','good',700); else if(L<55&&gradeHere()<0.04)toast('Short, choppy stroke: let your hands drift back first','warn',1100);} }
+  if(type==='tipRisk'&&!(station&&station.id==='rampUp'))toast('Lean forward (F) on the way up','warn',1200);
+  if(type==='castersOnCurb')toast('Casters on the curb','good',900);
+  if(type==='rearStall')toast('Rear wheels stalled against the curb','warn',1400);
+  if(type==='rearUp')toast(data.method==='momentum'?'Up the curb using momentum!':'Up the curb!','good',1400);
+  if(type==='rearDown')toast(data.method==='wheelie'?'Down the curb in a wheelie!':'Rear wheels down, under control','good',1400);
+  if(type==='castersDownTurn')toast('Casters lowered by turning','good',1300);
+  if(type==='fallBack'){ if(station&&station.id==='wheelie'){S.phi=0.42;S.phid=-0.5;toast('Safety strap caught you. Pull back (↓) sooner.','warn',1800);} else fail('fallBack'); }
+  if(station&&station.onEvent)station.onEvent(type,data);
+}
+
+/* ================= stations ================= */
+const ST=[
+  {id:'push',n:1,name:'Push strokes',at:[-5,-27.2],th:0,curb:false},
+  {id:'wheelie',n:2,name:'Wheelies',at:[-11,12],th:0},
+  {id:'rampUp',n:3,name:'Ramp up',at:[-14,1.6],th:Math.PI},
+  {id:'rampDown',n:4,name:'Ramp down',at:[-14,-8.2],th:0},
+  {id:'cutDown',n:5,name:'Steep curb cut down',at:[-4.5,20.25],th:Math.PI/2,needs:'wheelie'},
+  {id:'curbUpStat',n:6,name:'Curb up · stationary',at:[6.2,-10],th:Math.PI/2},
+  {id:'curbUpMom',n:7,name:'Curb up · momentum',at:[6.8,-17],th:-Math.PI/2},
+  {id:'curbDownBack',n:8,name:'Curb down · backward',at:[10.6,10],th:-Math.PI/2},
+  {id:'curbDownWheelie',n:9,name:'Curb down · wheelie',at:[-4,26.5],th:Math.PI/2,needs:'wheelie'}
+];
+const DONE={};
+function renderSkills(){
+  $('skills').innerHTML=ST.map(s=>{const lock=s.needs&&!SK[s.needs];const cls=DONE[s.id]?'done':lock?'locked':'';
+    const cur=station&&station.id===s.id; const state=DONE[s.id]?'learned':lock?'locked, needs wheelies from ring 2':cur?'in progress':'not learned yet';
+    return `<li class="${cls} ${cur?'now':''}"><button type="button" data-id="${s.id}" aria-label="Go to ring ${s.n}, ${s.name}, ${state}"${cur?' aria-current="true"':''}><b aria-hidden="true">${DONE[s.id]?'✓':s.n}</b><span>${s.name}</span><small aria-hidden="true">${DONE[s.id]?'learned':lock?'needs wheelies':''}</small></button></li>`;}).join('');
+  $('skills').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const s=ST.find(x=>x.id===b.dataset.id);teleportTo(s);}));
+  const n=Object.keys(DONE).length;
+  $('badges').innerHTML=`<span class="badge ${SK.wheelie?'on':''}">${SK.wheelie?'Wheelies unlocked':'Wheelies locked'}</span><span class="badge ${n===ST.length?'on':''}">${n} of ${ST.length} skills</span>`;
+}
+function teleportTo(s){ if(station)endStation(false); S.x=s.at[0]-Math.sin(s.th)*1.2;S.z=s.at[1]-Math.cos(s.th)*1.2;S.th=s.th;S.v=0;S.phi=0;S.phid=0;S.hr=ground(S.x,S.z);S.hc=ground(...casterXZ());toast('At ring '+s.n+', '+s.name+'. Press Enter to start.','',1800);focusView(); }
+function nearStation(){for(const s of ST){if(Math.hypot(S.x-s.at[0],S.z-s.at[1])<1.6)return s;}return null;}
+
+const DEF={
+  push:{title:'Long, smooth push strokes',eyebrow:'Station 1 · Propulsion',
+    body:`<p>Start each stroke with your hands well back on the handrims and push until they are well forward. Push forward, not down toward the axles. Between strokes, let your hands drift down and back in a semicircle while the chair glides.</p>
+      <div class="fact"><span class="k">Why it matters</span>Long, smooth strokes and fewer pushes put lower levels of damaging force through the shoulders and wrists.</div>`,
+    goal:'Roll the 20 m track to the red finish line in 9 pushes or fewer, with an average stroke of at least 90°.',
+    keys:'Hold ↑ for the whole stroke. Release when your hand reaches the front. Wait for the hand gauge to show your hands back before the next push.'},
+  wheelie:{title:'Wheelies',eyebrow:'Station 2 · Wheelie skills',
+    body:`<p>A wheelie isn’t a goal in itself. It’s the prerequisite for uneven terrain, curbs, and steep curb cuts. You’re wearing safety rigging, so you can’t fall over backward here.</p>
+      <ol class="steps"><li><b>Pop:</b> from a stop, hands well back on the handrims, pull forward abruptly (Space).</li><li><b>Balance point:</b> pushing the rims forward (↑) tips you back; pulling back (↓) tips you forward. Hold the green zone.</li><li><b>Glide:</b> let the chair dip forward slightly, then push forward (↑) to lift and glide. Repeat.</li></ol>`,
+    goal:'Pop a wheelie, hold your balance point for 4 seconds, then glide 2.5 m in a wheelie. Finish to unlock wheelies everywhere.',
+    keys:'Space pops. Small taps of ↑ and ↓ keep you at the balance point.'},
+  rampUp:{title:'Up the ramp',eyebrow:'Station 3 · Inclines',
+    body:`<p>Going up, the risks are tipping over backward and rolling back between pushes. Push forcefully but don’t jerk the wheels. Lean your head and trunk forward. Use shorter strokes than on level ground and reposition your hands quickly, both hands together.</p>`,
+    goal:'Get to the top of the 1:12 ramp without tipping back or rolling back.',
+    keys:'Hold F the whole way. Short ↑ strokes, quick resets.'},
+  rampDown:{title:'Down the ramp',eyebrow:'Station 4 · Inclines',
+    body:`<p>Going down, keep the chair under control for the whole length by resisting its motion with your hands on the handrims. You need to be able to steer and stop at will. A clear path doesn’t always stay clear.</p>`,
+    goal:'Stop completely on the red line halfway down, then roll to the bottom without going over the speed limit.',
+    keys:'Hold ↓ to apply friction to the handrims. Ease off to roll.'},
+  cutDown:{title:'Steep curb cut',eyebrow:'Station 5 · Inclines in a wheelie',
+    body:`<p>Many curb cuts are steep, with an abrupt angle at the bottom. On four wheels, the footplates can bottom out on the street, the chair stops dead, and you can be thrown out. Descend in a wheelie instead: approach in a wheelie and let the rims slide through your hands to control the descent.</p>`,
+    goal:'Get down the steep curb cut to the street without bottoming out.',
+    keys:'Pop a wheelie (Space) on the sidewalk, roll to the cut, keep the casters up with ↑/↓ all the way down.'},
+  curbUpStat:{title:'Curb up from a stop',eyebrow:'Station 6 · Curbs · 4-inch',
+    body:`<ol class="steps"><li>Face the curb and stop a few inches shy of it.</li><li>Hands well back, pull forward abruptly to pop the casters onto the curb.</li><li>Back up until the casters are at the edge of the curb.</li><li>Hands well back again, then pull forward forcefully while throwing your head and trunk forward.</li></ol>
+      <div class="fact"><span class="k">Tip</span>Your trunk may fall forward as you go up. That’s fine; sit back up once you’re past the curb.</div>`,
+    goal:'Get up the 4-inch curb using the stationary technique.',
+    keys:'Stop close, Space to pop, ↓ to back the casters to the edge, then hold F and push ↑ from hands well back.'},
+  curbUpMom:{title:'Curb up with momentum',eyebrow:'Station 7 · Curbs · 6-inch',
+    body:`<p>Approach the curb head-on, with speed. At the last moment, without slowing down, pop the casters up onto the curb. Time the pop so the casters clear the curb and land just before the rear wheels hit it. Momentum carries you up.</p>
+      <div class="fact"><span class="k">Lean into it</span>As the rear wheels hit the curb, lean your head and trunk forward. Shifting your weight forward helps the rear wheels roll up instead of bouncing back, and keeps the chair from tipping backward.</div>`,
+    goal:'Get up the 6-inch curb using momentum, leaning forward as the rear wheels hit.',
+    keys:'Build speed with long strokes, press Space when the marker is in the green window, then hold F as the rear wheels reach the curb.'},
+  curbDownBack:{title:'Curb down backward',eyebrow:'Station 8 · Curbs · 4-inch',
+    body:`<ol class="steps"><li>Turn around and back to the edge, with both wheels square to the curb.</li><li>Lean your head and trunk forward and control the rear wheels’ descent by resisting the handrims.</li><li>Don’t roll straight back off: the footplates will catch. Turn in a tight arc, one wheel forward and one back, so the casters drop safely.</li></ol>`,
+    goal:'Back down the 4-inch curb and lower the casters by turning.',
+    keys:'Turn around (← or →), back up with ↓, hold F as the wheels go over, then turn ← or → to lower the casters.'},
+  curbDownWheelie:{title:'Curb down in a wheelie',eyebrow:'Station 9 · Curbs · 6-inch',
+    body:`<p>Pop a wheelie as you approach the curb, keep both wheels square to the edge, and glide off in your wheelie. The casters must stay up until the rear wheels have landed.</p>`,
+    goal:'Get down the 6-inch curb in a wheelie.',
+    keys:'Space to pop, ↑/↓ to hold the wheelie, steer square, roll off.'}
+};
+function startStation(s){
+  if(s.needs&&!SK[s.needs]){toast('Earn wheelies at ring 2 first','warn',1800);coach('This skill needs wheelies. Roll to ring 2 to learn them, then come back.');return;}
+  const d=DEF[s.id];
+  openModal(`<p class="eyebrow">${d.eyebrow}</p><h2>${d.title}</h2>${d.body}<div class="goal"><b>Goal:</b> ${d.goal}</div><p class="muted">${d.keys}</p><div class="row"><button type="button" class="btn" id="go">Start this station</button><button type="button" class="btn ghost" id="cancel">Not now</button></div>`);
+  $('cancel').addEventListener('click',closeModal);
+  $('go').addEventListener('click',()=>{closeModal();beginStation(s);});
+}
+function beginStation(s){
+  station=Object.assign({},s,{t:0,data:{}}); const st=station;
+  st.respawn={x:s.at[0],z:s.at[1],th:s.th};
+  S.x=s.at[0];S.z=s.at[1];S.th=s.th;S.v=0;S.w=0;S.phi=0;S.phid=0;S.hr=ground(S.x,S.z);S.hc=ground(...casterXZ());S.descend=null;S.pushes=0;S.strokes=[];
+  S.hand={ph:'ready',a:-60,t:0,s:-60,e:-60,dur:0.5};
+  $('sEyebrow').textContent=DEF[s.id].eyebrow; $('sTitle').textContent=DEF[s.id].title;
+  $('sActions').innerHTML=`<button type="button" class="btn ghost" id="leave">Leave station (Esc)</button><button type="button" class="btn ghost" id="redo">Restart this station</button>`;
+  $('leave').addEventListener('click',()=>endStation(false)); $('redo').addEventListener('click',()=>beginStation(s));
+  Object.assign(st,LOGIC[s.id]()); st.init&&st.init();
+  camMode=s.id==='push'||s.id==='wheelie'?'chase':'side';
+  renderSkills(); announce('Started station '+s.n+': '+DEF[s.id].title+'. Goal: '+DEF[s.id].goal); focusView();
+}
+function endStation(success){
+  if(!station)return; const s=station; station=null;
+  if(success){DONE[s.id]=true; if(s.id==='wheelie')SK.wheelie=true;} else if(s.id==='wheelie')SK.wheelie=!!DONE.wheelie;
+  $('sEyebrow').textContent='Free roam'; $('sTitle').textContent=success?s.name+' learned':'Roll around the block';
+  $('sActions').innerHTML='';
+  if(!success)coach('Roll to a numbered ring and press Enter to start that skill.');
+  camMode='chase'; renderSkills(); focusView();
+}
+function complete(msg){
+  const s=station; endStation(true);
+  toast(s.name+' learned!','good',2200);
+  coach(`<b>${s.name} learned.</b> ${msg}`+(s.id==='wheelie'?' Press Space anywhere to pop a wheelie. Hold it with ↑ and ↓.':''));
+  const n=Object.keys(DONE).length;
+  if(n===ST.length)setTimeout(()=>openModal(`<p class="eyebrow">All skills learned</p><h2>Dana owns the block</h2><p>Long strokes, wheelies, ramps up and down, a steep curb cut, and curbs up and down four ways. Keep roaming and practice them anywhere.</p><button type="button" class="btn" id="ok">Keep rolling</button>`)||$('ok').addEventListener('click',closeModal),900);
+}
+const LOGIC={
+  push:()=>({init(){coach('Hold ↑ through a full stroke, release at the front, and let your hands drift back. 9 pushes or fewer.');},
+    update(){const L=S.strokes.length?S.strokes.reduce((a,b)=>a+b,0)/S.strokes.length:0; this.avg=L;
+      if(S.pushes>12){toast('Too many short pushes. Try again with longer strokes.','bad',2000);beginStation(ST[0]);return;}
+      if(S.z>=-8.05){ if(S.pushes<=9&&L>=90)complete(`${S.pushes} pushes, average stroke ${Math.round(L)}°.`);
+        else{toast(S.pushes>9?`${S.pushes} pushes: too many`:`Average stroke ${Math.round(L)}°: too short`,'bad',2000);coach('Start each push with your hands well back and push until they’re well forward. Then let the chair glide.');setTimeout(()=>station&&beginStation(ST[0]),900);this.update=()=>{};}}},
+    hud(){hudBar(`PUSHES ${S.pushes} / 9`,S.pushes/9,S.pushes<=9?'#1E7044':'#B73C34');hudBar(`AVG STROKE ${Math.round(this.avg||0)}° (goal 90°)`,(this.avg||0)/120,(this.avg||0)>=90?'#1E7044':'#9C5A06',1);hudBar('TRACK',clamp((S.z+27.2)/19.2,0,1),'#2C5C9C',2);}}),
+  wheelie:()=>({stage:'pop',hold:0,glide:0,
+    init(){SK.wheelie=true; coach('Hands well back, then Space to pop a wheelie.');},
+    onEvent(t,d){if(t==='pop'&&this.stage==='pop'&&d.back){} if(t==='fail')this.hold=0;},
+    update(dt){
+      if(this.stage==='pop'&&S.phi>0.14){this.stage='hold';coach('Now find your balance point. Small taps: ↑ tips you back, ↓ tips you forward. Stay in the green.');}
+      if(this.stage==='hold'){ if(S.phi>0.13&&S.phi<0.29)this.hold+=dt; if(S.phi===0){coach('Casters came down. Pop again (Space) and catch the balance point.');}
+        if(this.hold>=4){this.stage='glide';this.x0=S.x;this.z0=S.z;this.glide=0;toast('Balanced!','good');coach('Glide: let the chair dip forward a little, then push ↑ to lift and glide. Repeat. 2.5 m in a wheelie.');}}
+      if(this.stage==='glide'){ if(S.phi>0.08)this.glide+=Math.abs(S.v)*dt; if(this.glide>=2.5){complete('You can pop, balance, and glide in a wheelie.');}}
+    },
+    end(){},
+    hud(){hudTilt(); if(this.stage==='hold')hudBar(`BALANCE ${this.hold.toFixed(1)} / 4 s`,this.hold/4,'#1E7044',1); if(this.stage==='glide')hudBar(`GLIDE ${this.glide.toFixed(1)} / 2.5 m`,this.glide/2.5,'#2C5C9C',1);}}),
+  rampUp:()=>({warn:0,
+    init(){coach('Hold F to lean forward, then short, forceful ↑ strokes with quick resets.');},
+    onEvent(t){if(t==='tipRisk')toast('Lean forward (F) before you push','warn',1200);},
+    update(){ if(S.phi>0.3&&S.phi>0){S.phi=0;S.phid=0;fail('tipBack');coach('<b>Tipping backward.</b> On the way up, lean your head and trunk forward (hold F) and push forcefully without jerking the wheels.');}
+      if(S.v<-0.75&&gradeHere()>0.04)fail('rollBack'); else if(S.v<-0.3&&gradeHere()>0.04&&performance.now()-this.warn>1500){this.warn=performance.now();toast('Rolling back between pushes: shorter strokes, faster resets','warn',1500);}
+      if(S.z<=-6.3&&S.x>RAMP.x0&&S.x<RAMP.x1)complete('You leaned forward and kept your pushes short and quick.');},
+    hud(){hudTilt();hudBar(down.has('f')?'LEAN FORWARD: ON':'LEAN FORWARD: hold F',down.has('f')?1:0,down.has('f')?'#1E7044':'#B73C34',1);hudBar('UP THE RAMP',clamp((1.6-S.z)/7.9,0,1),'#2C5C9C',2);}}),
+  rampDown:()=>({stopped:0,phase:'stop',max:1.45,
+    init(){coach('Resist the handrims with ↓ the whole way. Stop on the red line, then finish.');},
+    update(dt){ if(S.v>this.max)fail('tooFast');
+      if(this.phase==='stop'){ if(S.z>-3.25&&S.z<-2.75&&Math.abs(S.v)<0.03){this.stopped+=dt;if(this.stopped>1){this.phase='go';toast('Stopped on the line','good');coach('Good control. Now ease down to the bottom, still resisting the rims.');}} else this.stopped=0;
+        if(S.z>-2.6){toast('You rolled past the line. Back to the top.','bad',1800);this.stopped=0;S.x=this.respawn?this.respawn.x:-14;S.z=-8.2;S.v=0;S.hr=ground(S.x,S.z);S.hc=ground(...casterXZ());}}
+      if(this.phase==='go'&&S.z>0.6)complete('You kept control the whole way and stopped at will.');},
+    hud(){hudBar(`SPEED ${S.v.toFixed(2)} m/s (limit ${this.max})`,S.v/this.max,S.v>this.max*0.85?'#B73C34':'#1E7044');hudBar(this.phase==='stop'?`STOP ON THE LINE ${this.stopped.toFixed(1)} / 1 s`:'TO THE BOTTOM',this.phase==='stop'?this.stopped:clamp((S.z+3)/3.6,0,1),'#2C5C9C',1);}}),
+  cutDown:()=>({init(){coach('Pop a wheelie before the cut and keep the casters up all the way down.');},
+    update(){ if(S.x>1.3)complete('You descended the steep cut in a wheelie, so the footplates never touched.');},
+    hud(){hudTilt();hudBar('TO THE STREET',clamp((S.x+4.5)/5.8,0,1),'#2C5C9C',1);}}),
+  curbUpStat:()=>({step:'approach',
+    init(){coach('Roll up and stop a few inches shy of the curb.');},
+    onEvent(t,d){
+      if(t==='pop'){const gap=8-d.cx; if(Math.abs(S.v)>0.45){toast('This one is from a stop','warn');} }
+      if(t==='castersOnCurb'){this.step='edge';coach('Casters are up. Back up (↓) until the casters are at the edge of the curb.');}
+      if(t==='rearUp'){ if(d.method==='stationary')complete('Pop, back to the edge, then a forceful pull with a head and trunk throw.'); else {coach('That used momentum. At this station, stop first, then use the stationary technique.');}}
+      if(t==='rearStall'){coach('The rear wheels need a forceful pull from hands well back, with a head-and-trunk throw forward. Hold F and push ↑.');}
+      if(t==='strokeStart'&&this.step==='ready'){ if(!down.has('f'))toast('Throw your head and trunk forward (F) with the pull','warn',1600); else if(!d.fromBack)toast('Start with your hands well back','warn',1500); }
+    },
+    update(){ const c=casterXZ(), gap=8-c[0];
+      if(this.step==='approach'){ if(Math.abs(S.v)<0.03&&gap>0.02&&gap<0.18){this.step='pop';coach('Good spot. Hands well back, then Space to pop the casters onto the curb.');} }
+      if(this.step==='edge'){ const ce=c[0]-8; if(ce<0.08&&ce>-0.01&&Math.abs(S.v)<0.05){this.step='ready';coach('Casters at the edge. Hold F and push ↑ forcefully from hands well back.');} }
+      if(this.step==='ready'&&S.hc<=S.hr+0.01){this.step='approach';}
+    },
+    hud(){const c=casterXZ();const gap=8-c[0];hudBar(this.step==='approach'||this.step==='pop'?`CASTERS TO CURB ${Math.round(gap*100/2.54)} in`:'CASTERS FROM EDGE '+Math.round((c[0]-8)*100/2.54)+' in',1-clamp(Math.abs(this.step==='edge'||this.step==='ready'?c[0]-8:gap)/0.6,0,1),'#2C5C9C');hudBar('STEP: '+({approach:'stop a few inches shy',pop:'pop the casters',edge:'back casters to the edge',ready:'F + forceful push'})[this.step],1,'#5A6677',1);}}),
+  curbUpMom:()=>({init(){coach('Build speed with long strokes, then pop when the marker hits the green window.');},
+    onEvent(t,d){ if(t==='rearUp'&&d.method==='momentum')complete('Speed, a well-timed caster pop, and a forward lean carried you up.');
+      if(t==='castersOnCurb')coach('Casters are up. Lean forward now: hold F as the rear wheels hit the curb.');
+      if(t==='rearStall')coach(d.noLean?'Your speed was fine, but you didn’t lean forward. Hold F as the rear wheels reach the curb so your weight helps them roll up.':'Not enough speed: the rear wheels stalled. Come in faster.'); },
+    update(){},
+    hud(){const c=casterXZ(); const dist=c[0]; const v=Math.max(0.01,S.v); const hi=0.8*v, lo=0.1*v;
+      hudWindow(dist,lo,hi,v);}}),
+  curbDownBack:()=>({step:'turn',
+    init(){coach('Turn around so your back faces the street, then back up to the edge.');},
+    onEvent(t,d){ if(t==='rearDown'&&d.method==='backward'){this.step='casters';coach('Rear wheels are down. Now turn in a tight arc (← or →) so the casters drop off the curb.');} if(t==='castersDownTurn'&&this.step==='casters')complete('Backed down square and leaning forward, then turned to lower the casters.'); },
+    update(){ const fx=Math.sin(S.th); if(this.step==='turn'&&fx>0.9){this.step='back';coach('Back up with ↓. Keep both wheels square to the curb. Hold F as the wheels go over.');}},
+    hud(){hudAlign();hudBar(down.has('f')?'LEAN FORWARD: ON':'LEAN FORWARD: hold F',down.has('f')?1:0,down.has('f')?'#1E7044':'#9C5A06',1);}}),
+  curbDownWheelie:()=>({init(){coach('Pop a wheelie, line up square, and glide off with the casters up.');},
+    onEvent(t,d){ if(t==='rearDown'&&d.method==='wheelie')complete('Square, in a wheelie, casters up until the rear wheels landed.'); },
+    update(){},
+    hud(){hudTilt();hudAlign(1);}})
+};
+
+/* ================= HUD (canvas) ================= */
+function hudBox(x,y,w,h){ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='rgba(23,32,43,.15)';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x,y,w,h,10);ctx.fill();ctx.stroke();}
+function hudBar(label,v,col,row=0){const w=Math.min(270,W*0.55),x=12,y=H-12-(3-row)*40;hudBox(x,y,w,34);ctx.font='700 10px "JetBrains Mono", monospace';ctx.fillStyle='#5A6677';ctx.textAlign='left';ctx.fillText(label,x+10,y+13);
+  ctx.fillStyle='#E3E8EF';ctx.fillRect(x+10,y+19,w-20,8);ctx.fillStyle=col;ctx.fillRect(x+10,y+19,(w-20)*clamp(v,0,1),8);}
+function hudTilt(){const w=124,h=104,x=W-w-12,y=H-h-12;hudBox(x,y,w,h);const cx=x+18,cy=y+h-14,r=60;
+  ctx.font='700 10px "JetBrains Mono", monospace';ctx.fillStyle='#5A6677';ctx.textAlign='left';ctx.fillText('WHEELIE TILT',x+10,y+14);
+  ctx.lineWidth=8;ctx.lineCap='butt';ctx.beginPath();ctx.arc(cx,cy,r,-Math.PI/2,0);ctx.strokeStyle='#E3E8EF';ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,r,-0.29*2.2,-0.13*2.2);ctx.strokeStyle='#1E7044';ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,r,-Math.PI/2,-0.62*2.2);ctx.strokeStyle='#B73C34';ctx.stroke();
+  const a=-Math.min(S.phi,0.7)*2.2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*(r+4),cy+Math.sin(a)*(r+4));ctx.strokeStyle='#17202B';ctx.lineWidth=3;ctx.lineCap='round';ctx.stroke();
+  ctx.fillStyle='#17202B';ctx.font='800 12px "JetBrains Mono", monospace';ctx.fillText(Math.round(S.phi/D)+'°',x+w-40,y+h-12);}
+function hudAlign(row=0){const al=alignToX(S.th);hudBar(`WHEELS SQUARE TO CURB · ${Math.round(al)}° off`,1-clamp(al/30,0,1),al<=9?'#1E7044':'#B73C34',row);}
+function hudWindow(dist,lo,hi,v){const w=Math.min(300,W*0.6),x=12,y=H-12-120;hudBox(x,y,w,108);
+  ctx.font='700 10px "JetBrains Mono", monospace';ctx.fillStyle='#5A6677';ctx.textAlign='left';ctx.fillText('CASTERS TO CURB · pop in the green',x+10,y+14);
+  const bx=x+10,bw=w-20,by=y+22,X=d=>bx+bw-clamp(d/2.5,0,1)*bw;
+  ctx.fillStyle='#E3E8EF';ctx.fillRect(bx,by,bw,14);
+  ctx.fillStyle='#1E7044';ctx.fillRect(X(hi),by,X(lo)-X(hi),14);
+  ctx.fillStyle='#B73C34';ctx.fillRect(bx+bw-3,by-3,3,20);
+  ctx.fillStyle='#17202B';ctx.fillRect(X(dist)-2,by-5,4,24);
+  ctx.fillStyle='#5A6677';ctx.fillText('curb ▸',bx+bw-44,by+30);
+  ctx.fillText(`SPEED ${v.toFixed(2)} m/s (need ≥ 0.7 at the curb)`,x+10,y+64);
+  ctx.fillStyle='#E3E8EF';ctx.fillRect(bx,y+70,bw,8);ctx.fillStyle=v>=0.7?'#1E7044':'#9C5A06';ctx.fillRect(bx,y+70,bw*clamp(v/2,0,1),8);
+  ctx.fillStyle='#17202B';ctx.fillRect(bx+bw*0.7/2,y+67,2,14);
+  ctx.fillStyle='#5A6677';ctx.fillText(S.phi>0.02?'casters up':(S.hc>S.hr+0.03?'casters on the curb':'casters down'),x+10,y+98);
+  const lean=down.has('f');ctx.textAlign='right';ctx.fillStyle=lean?'#23804F':(S.hc>S.hr+0.03?'#B73C34':'#5A6677');ctx.fillText(lean?'LEANING FORWARD':'LEAN: hold F',x+w-10,y+98);ctx.textAlign='left';}
+function drawStrokeGauge(){
+  const x=12,y=12,w=150,h=118;hudBox(x,y,w,h);
+  ctx.font='700 10px "JetBrains Mono", monospace';ctx.fillStyle='#5A6677';ctx.textAlign='left';ctx.fillText('HANDS ON THE RIM',x+10,y+14);
+  const cx=x+w/2,cy=y+68,r=36;
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='#C9D1DC';ctx.lineWidth=6;ctx.stroke();
+  // zones: start well back (top-back) and release well forward. Forward is to the right.
+  const toA=a=>(-90+a)*D;
+  ctx.beginPath();ctx.arc(cx,cy,r,toA(-75),toA(-45));ctx.strokeStyle='#1E7044';ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,r,toA(45),toA(65));ctx.strokeStyle='#2C5C9C';ctx.stroke();
+  const hd=S.hand; let px,py;
+  if(hd.ph==='recover'){const t=clamp(hd.t/hd.dur,0,1);const a=toA(lerp(hd.e,-60,t));const rr=r-16*Math.sin(Math.PI*t);px=cx+Math.cos(a)*rr;py=cy+Math.sin(a)*rr+14*Math.sin(Math.PI*t);}
+  else {const a=toA(hd.a);px=cx+Math.cos(a)*r;py=cy+Math.sin(a)*r;}
+  ctx.beginPath();ctx.arc(px,py,6,0,7);ctx.fillStyle=hd.ph==='push'?'#9C5A06':hd.ph==='ready'?'#1E7044':'#5A6677';ctx.fill();
+  ctx.fillStyle='#5A6677';ctx.font='700 9px "JetBrains Mono", monospace';ctx.fillText('back',x+8,y+38);ctx.textAlign='right';ctx.fillText('front',x+w-20,y+38);ctx.textAlign='left';
+  ctx.font='700 10px "JetBrains Mono", monospace';ctx.fillStyle=hd.ph==='push'?'#A86508':hd.ph==='ready'?'#23804F':'#5A6677';
+  ctx.fillText(hd.ph==='push'?'PUSHING':hd.ph==='ready'?'HANDS BACK · READY':'DRIFTING BACK',x+10,y+h-8);
+  // load bar
+  ctx.fillStyle='#E3E8EF';ctx.fillRect(x+w-14,y+22,6,74);const sv=clamp(S.strain/60,0,1);ctx.fillStyle=sv>0.6?'#B73C34':sv>0.35?'#9C5A06':'#1E7044';ctx.fillRect(x+w-14,y+96-74*sv,6,74*sv);
+}
+function drawMinimap(){
+  const w=132,h=170,x=W-w-12,y=12; hudBox(x,y,w,h);
+  const sx=v=>x+8+(v+20)/40*(w-16), sz=v=>y+8+(30-v)/60*(h-16);
+  ctx.fillStyle='#CFCAC0';ctx.fillRect(sx(-20),sz(30),sx(0)-sx(-20),sz(-30)-sz(30));
+  ctx.fillStyle='#4B4F57';ctx.fillRect(sx(0),sz(30),sx(8)-sx(0),sz(-30)-sz(30));
+  ctx.fillStyle='#D6D1C7';ctx.fillRect(sx(8),sz(30),sx(20)-sx(8),sz(-30)-sz(30));
+  ctx.fillStyle='#B9775A';ctx.fillRect(sx(-20),sz(-10),sx(-8)-sx(-20),sz(-30)-sz(-10));
+  for(const b of SOLIDS.slice(1)){ctx.fillStyle='#E7DCC5';ctx.fillRect(sx(b[0]),sz(b[3]),sx(b[1])-sx(b[0]),sz(b[2])-sz(b[3]));}
+  ctx.fillStyle='#BDB7AB';ctx.fillRect(sx(RAMP.x0),sz(RAMP.z1),sx(RAMP.x1)-sx(RAMP.x0),sz(RAMP.z0)-sz(RAMP.z1));
+  ctx.font='800 9px "JetBrains Mono", monospace';ctx.textAlign='center';
+  for(const s of ST){const lock=s.needs&&!SK[s.needs];ctx.beginPath();ctx.arc(sx(s.at[0]),sz(s.at[1]),6,0,7);ctx.fillStyle=DONE[s.id]?'#1E7044':lock?'#4F5A68':'#1D6F69';ctx.fill();ctx.fillStyle='#fff';ctx.fillText(s.n,sx(s.at[0]),sz(s.at[1])+3);}
+  const px=sx(S.x),pz=sz(S.z);ctx.save();ctx.translate(px,pz);ctx.rotate(S.th);ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4,4);ctx.lineTo(-4,4);ctx.closePath();ctx.fillStyle='#9C5A06';ctx.fill();ctx.restore();
+}
+
+/* ================= drawing Dana + chair ================= */
+const COL={skin:'#8D5B3E',skinHi:'#A06C4C',hair:'#1E1714',shirt:'#D9822B',shirtHi:'#E9A257',pants:'#2E3A4F',pantsHi:'#3E4D66',shoe:'#F1EFEA',
+  frame:'#1F6F8B',frameHi:'#2C8FB0',tire:'#1B1D21',rim:'#AAB4BF',seat:'#22262C',outline:'#141A22'};
+function chairBasis(){
+  const lifted=S.phi>0.02;
+  const hcEff=lifted?S.hr+Lc*Math.sin(S.phi):S.hc;
+  const p=Math.atan2(hcEff-S.hr,Lc);
+  const th=S.th, f=[Math.sin(th)*Math.cos(p),Math.sin(p),Math.cos(th)*Math.cos(p)], u=[-Math.sin(th)*Math.sin(p),Math.cos(p),-Math.cos(th)*Math.sin(p)], r=[Math.cos(th),0,-Math.sin(th)];
+  const A=[S.x,S.hr+R,S.z];
+  return {A,f,u,r,W:l=>add(A,add(mul(r,l[0]),add(mul(u,l[1]),mul(f,l[2]))))};
+}
+function ik2(S0,H0,pole,a,b){const d=sub(H0,S0);let dl=len(d);const uu=norm(d);dl=clamp(dl,0.05,(a+b)*0.999);const ca=clamp((a*a+dl*dl-b*b)/(2*a*dl),-1,1),sa=Math.sqrt(1-ca*ca);let w=sub(pole,S0);w=norm(sub(w,mul(uu,dot(w,uu))));return {E:add(S0,add(mul(uu,a*ca),mul(w,a*sa))),H:add(S0,mul(uu,dl))};}
+function drawDana(prims){
+  const B=chairBasis(), Wl=B.W;
+  const cap=(a,b,r,col,hi)=>prims.push({k:'cap',a:Wl(a),b:Wl(b),r,col,hi});
+  const capW=(a,b,r,col,hi)=>prims.push({k:'cap',a,b,r,col,hi});
+  const ring=(cx,r,col,wd,rot,spokes)=>{const pts=[];for(let i=0;i<=22;i++){const t=i/22*Math.PI*2;pts.push(Wl([cx,r*Math.cos(t),r*Math.sin(t)]));}prims.push({k:'ring',pts,col,wd,c:Wl([cx,0,0])});
+    if(spokes)for(let i=0;i<4;i++){const t=rot+i*Math.PI/4;prims.push({k:'line',a:Wl([cx,r*Math.cos(t),r*Math.sin(t)]),b:Wl([cx,-r*Math.cos(t),-r*Math.sin(t)]),col:'rgba(170,180,191,.7)',wd:1});}};
+  const quad=(pts,col)=>prims.push({k:'quad',pts:pts.map(Wl),col});
+  // shadow on ground
+  const sh=[];for(let i=0;i<16;i++){const t=i/16*Math.PI*2;sh.push([S.x+Math.cos(t)*0.45+Math.sin(S.th)*0.15,S.hr+0.006,S.z+Math.sin(t)*0.42+Math.cos(S.th)*0.15]);}
+  prims.shadow=sh;
+  // chair
+  for(const s of [1,-1]){
+    ring(s*0.33,R,COL.tire,0.045,S.wheel,true); ring(s*0.37,0.27,COL.rim,0.012,0,false);
+    cap([s*0.24,0.2,-0.05],[s*0.24,0.2,0.44],0.018,COL.frame,COL.frameHi);
+    cap([s*0.24,0.2,0.44],[s*0.2,-0.18,0.55],0.016,COL.frame,COL.frameHi);
+    cap([s*0.23,0.2,-0.06],[s*0.23,0.64,-0.13],0.017,COL.frame,COL.frameHi);
+    cap([s*0.22,0.2,0.42],[s*0.22,-0.235,0.42],0.012,COL.frame);
+  }
+  const ringC=(cx,cy,cz,r,col,wd)=>{const pts=[];for(let i=0;i<=14;i++){const t=i/14*Math.PI*2;pts.push(Wl([cx,cy+r*Math.cos(t),cz+r*Math.sin(t)]));}prims.push({k:'ring',pts,col,wd,c:Wl([cx,cy,cz])});};
+  for(const s of [1,-1])ringC(s*0.22,-0.235,0.42,0.065,COL.tire,0.035);
+  quad([[-0.24,0.2,-0.04],[0.24,0.2,-0.04],[0.24,0.2,0.42],[-0.24,0.2,0.42]],COL.seat);
+  quad([[-0.23,0.24,-0.08],[0.23,0.24,-0.08],[0.23,0.6,-0.13],[-0.23,0.6,-0.13]],COL.seat);
+  quad([[-0.2,-0.19,0.5],[0.2,-0.19,0.5],[0.2,-0.19,0.62],[-0.2,-0.19,0.62]],'#3A4048');
+  // rider
+  const lean=S.lean*0.45, headT=S.head;
+  const pel=[0,0.3,0.1], dir=[0,Math.cos(-0.08+lean),Math.sin(-0.08+lean)];
+  const neck=add(pel,mul(dir,0.5)), head=add(add(neck,mul(dir,0.15)),[0,0,-0.05*headT+0.02]);
+  for(const s of [1,-1]){
+    const hip=[s*0.1,0.29,0.12], knee=[s*0.11,0.3,0.52], ank=[s*0.1,-0.12,0.55], toe=[s*0.1,-0.15,0.66];
+    cap(hip,knee,0.075,COL.pants,COL.pantsHi); cap(knee,ank,0.055,COL.pants,COL.pantsHi); cap(ank,toe,0.045,COL.shoe);
+  }
+  cap(add(pel,mul(dir,0.04)),add(neck,mul(dir,-0.03)),0.14,COL.shirt,COL.shirtHi);
+  const sh0=add(neck,mul(dir,-0.05));
+  cap([sh0[0]-0.19,sh0[1],sh0[2]],[sh0[0]+0.19,sh0[1],sh0[2]],0.08,COL.shirt,COL.shirtHi);
+  cap(neck,head,0.045,COL.skin);
+  prims.push({k:'head',c:Wl(head),r:0.11,f:B.f,u:B.u,lean});
+  // arms with hands on the rims
+  const hd=S.hand;
+  for(const s of [1,-1]){
+    let a=hd.a*D, drop=0;
+    if(hd.ph==='recover'){const t=clamp(hd.t/hd.dur,0,1);a=lerp(hd.e,-60,t)*D;drop=Math.sin(Math.PI*t);}
+    const st=(down.has('ArrowLeft')?1:0)-(down.has('ArrowRight')?1:0);
+    const hand=[s*0.39,0.27*Math.cos(a)-0.13*drop,0.27*Math.sin(a)-0.04*drop];
+    const shp=[sh0[0]+s*0.19,sh0[1],sh0[2]];
+    const r=ik2(Wl(shp),Wl(hand),Wl([s*0.45,shp[1]-0.15,shp[2]-0.35]),0.3,0.28);
+    capW(Wl(shp),r.E,0.045,COL.shirt,COL.shirtHi); capW(r.E,r.H,0.04,COL.skin,COL.skinHi);
+  }
+}
+function drawPrims(prims,objs){
+  const list=[];
+  for(const o of objs)list.push(o);
+  for(const p of prims){let c;if(p.k==='cap'||p.k==='line')c=mul(add(p.a,p.b),0.5);else if(p.k==='ring')c=p.c;else if(p.k==='quad'){c=[0,0,0];p.pts.forEach(q=>c=add(c,q));c=mul(c,1/p.pts.length);}else c=p.c;p.d=toC(c)[2];list.push(p);}
+  list.sort((a,b)=>b.d-a.d);
+  for(const p of list){
+    if(p.d<NEAR)continue;
+    if(p.k==='face'){fillPoly(p.pts,p.col,p.n);continue;}
+    if(p.k==='oline'){const a=toC(p.a),b=toC(p.b);if(a[2]<NEAR||b[2]<NEAR)continue;const A=prj(a),Bq=prj(b);ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(Bq[0],Bq[1]);ctx.strokeStyle=shade(p.col,null,p.d);ctx.lineWidth=Math.max(1,p.w*FL/p.d);ctx.lineCap='round';ctx.stroke();continue;}
+    if(p.k==='oball'){const c=toC(p.c);const q=prj(c);ctx.beginPath();ctx.arc(q[0],q[1],p.r*FL/c[2],0,7);ctx.fillStyle=shade(p.col,[0.2,0.7,-0.2],c[2]);ctx.fill();
+      ctx.beginPath();ctx.arc(q[0]-p.r*FL/c[2]*0.3,q[1]-p.r*FL/c[2]*0.3,p.r*FL/c[2]*0.55,0,7);ctx.fillStyle='rgba(255,255,255,.08)';ctx.fill();continue;}
+    if(p.k==='cap'){const a=toC(p.a),b=toC(p.b);if(a[2]<NEAR||b[2]<NEAR)continue;const A=prj(a),Bq=prj(b),wd=2*p.r*FL/((a[2]+b[2])/2);
+      ctx.lineCap='round';ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(Bq[0],Bq[1]);ctx.strokeStyle=COL.outline;ctx.lineWidth=wd+2;ctx.stroke();ctx.strokeStyle=p.col;ctx.lineWidth=wd;ctx.stroke();
+      if(p.hi){ctx.beginPath();ctx.moveTo(A[0],A[1]-wd*0.18);ctx.lineTo(Bq[0],Bq[1]-wd*0.18);ctx.strokeStyle=p.hi;ctx.globalAlpha=.5;ctx.lineWidth=wd*0.35;ctx.stroke();ctx.globalAlpha=1;}continue;}
+    if(p.k==='line'){const a=toC(p.a),b=toC(p.b);if(a[2]<NEAR||b[2]<NEAR)continue;const A=prj(a),Bq=prj(b);ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(Bq[0],Bq[1]);ctx.strokeStyle=p.col;ctx.lineWidth=p.wd;ctx.stroke();continue;}
+    if(p.k==='ring'){const cs=p.pts.map(toC);if(cs.some(c=>c[2]<NEAR))continue;const ps=cs.map(prj);ctx.beginPath();ps.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.strokeStyle=p.col;ctx.lineWidth=Math.max(1.2,p.wd*FL/p.d);ctx.stroke();continue;}
+    if(p.k==='quad'){const cs=p.pts.map(toC);if(cs.some(c=>c[2]<NEAR))continue;const ps=cs.map(prj);ctx.beginPath();ps.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fillStyle=p.col;ctx.fill();ctx.strokeStyle=COL.outline;ctx.lineWidth=1;ctx.stroke();continue;}
+    if(p.k==='head'){const c=toC(p.c);const q=prj(c),r=p.r*FL/c[2];ctx.beginPath();ctx.arc(q[0],q[1],r+1,0,7);ctx.fillStyle=COL.outline;ctx.fill();ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.fillStyle=COL.skin;ctx.fill();
+      // hair on the back of the head (opposite the chair's forward direction)
+      const back=toC(add(p.c,add(mul(p.f,-0.05),mul(p.u,0.03))));const bq=prj(back);ctx.save();ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.clip();ctx.beginPath();ctx.arc(bq[0],bq[1],r*0.95,0,7);ctx.fillStyle=COL.hair;ctx.fill();ctx.restore();continue;}
+  }
+}
+const OBJP=[];
+function prepObjects(){for(const o of OBJ){if(o.line)OBJP.push({k:'oline',a:o.line[0],b:o.line[1],w:o.w,col:o.col,c:mul(add(o.line[0],o.line[1]),0.5)});else if(o.ball)OBJP.push({k:'oball',c:o.ball,r:o.r,col:o.col});else{let c=[0,0,0];o.pts.forEach(q=>c=add(c,q));OBJP.push({k:'face',pts:o.pts,n:o.n,col:o.col,c:mul(c,1/o.pts.length)});}}}
+function drawScene(){
+  // sky
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#9FC6E4');g.addColorStop(1,'#DCEAF3');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(const gp of GROUND)fillPoly(gp.pts,gp.col,gp.n);
+  // station rings
+  for(const s of ST){const lock=s.needs&&!SK[s.needs];const y=ground(s.at[0],s.at[1])+0.006;const pts=[];for(let i=0;i<20;i++){const t=i/20*Math.PI*2;pts.push([s.at[0]+Math.cos(t)*0.75,y,s.at[1]+Math.sin(t)*0.75]);}
+    const cs=clipNear(pts.map(toC));if(cs.length>2){const ps=cs.map(prj);ctx.beginPath();ps.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.strokeStyle=DONE[s.id]?'#1E7044':lock?'#4F5A68':'#1D6F69';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle=DONE[s.id]?'rgba(30,112,68,.18)':'rgba(29,111,105,.16)';ctx.fill();}
+  }
+  const prims=[]; drawDana(prims);
+  ctx.globalAlpha=0.22; fillPoly(prims.shadow,[20,24,30],null); ctx.globalAlpha=1;
+  // signs as objects
+  const signs=ST.map(s=>({k:'sign',c:[s.at[0],ground(s.at[0],s.at[1])+1.7,s.at[1]],s}));
+  for(const o of OBJP)o.d=toC(o.c)[2];
+  for(const sg of signs)sg.d=toC(sg.c)[2];
+  drawPrims(prims,OBJP.concat(signs.map(sg=>({k:'signx',c:sg.c,s:sg.s,d:sg.d}))));
+  // signs after (simple billboards, drawn by depth inside drawPrims would need a case)
+  for(const sg of signs){const c=toC(sg.c);if(c[2]<1.2||c[2]>40)continue;if(Math.hypot(S.x-sg.c[0],S.z-sg.c[2])<1.4)continue;const q=prj(c),sc=FL/c[2];const r=clamp(0.32*sc,9,26);
+    const lock=sg.s.needs&&!SK[sg.s.needs];ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.fillStyle=DONE[sg.s.id]?'#1E7044':lock?'#4F5A68':'#1D6F69';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font=`800 ${Math.round(r*1.1)}px "JetBrains Mono", monospace`;ctx.textAlign='center';ctx.fillText(sg.s.n,q[0],q[1]+r*0.38);
+    const base=toC([sg.c[0],sg.c[1]-1.7,sg.c[2]]);if(base[2]>NEAR){const bq=prj(base);ctx.beginPath();ctx.moveTo(q[0],q[1]+r);ctx.lineTo(bq[0],bq[1]);ctx.strokeStyle='rgba(60,70,80,.8)';ctx.lineWidth=Math.max(1,0.04*sc);ctx.stroke();}}
+}
+
+/* ================= camera ================= */
+let camMode='chase'; const camPos=[0,4,0];
+function updateCamera(dt){
+  const f=fwdOf(S.th), base=[S.x,S.hr,S.z];
+  let want,target;
+  if(camMode==='side'){const r=[Math.cos(S.th),0,-Math.sin(S.th)];
+    const side=station&&['curbDownBack','rampUp','rampDown','curbUpStat','curbUpMom','curbDownWheelie','cutDown'].includes(station.id)?-1:-1;
+    want=add(base,add(mul(r,side*3.6),add(mul(f,0.6),[0,1.3,0]))); target=add(base,add(mul(f,0.4),[0,0.55,0]));}
+  else {want=add(base,add(mul(f,-3.4),[0,1.9,0])); target=add(base,add(mul(f,1.2),[0,0.6,0]));}
+  const k=Math.min(1,dt*4);for(let i=0;i<3;i++)camPos[i]=lerp(camPos[i],want[i],k);
+  setCam(camPos.slice(),target);
+}
+
+/* ================= input ================= */
+const KEYS=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','f','F','Enter','Escape','c','C'];
+function kd(k){
+  if(k==='F')k='f'; if(k==='C')k='c';
+  if(!modal.hidden)return;
+  if(G.paused)return;
+  if(down.has(k))return; down.add(k); document.querySelectorAll(`#pad [data-k="${CSS.escape(k)}"]`).forEach(b=>{b.classList.add('down');b.setAttribute('aria-pressed','true');});
+  if(k===' ')pop();
+  if(k==='Enter'){const s=nearStation();if(s&&!station)startStation(s);}
+  if(k==='Escape'&&station){endStation(false);}
+  if(k==='c')camMode=camMode==='chase'?'side':'chase';
+}
+function ku(k){if(k==='F')k='f';if(k==='C')k='c';down.delete(k);document.querySelectorAll(`#pad [data-k="${CSS.escape(k)}"]`).forEach(b=>{b.classList.remove('down');b.setAttribute('aria-pressed','false');});}
+addEventListener('keydown',e=>{
+  if((e.key==='p'||e.key==='P')&&!e.repeat&&modal.hidden){e.preventDefault();togglePause();return;}
+  if(!KEYS.includes(e.key))return;
+  const t=e.target, ctl=t&&t.closest&&t.closest('button,select,a,input');
+  if(ctl&&(e.key===' '||e.key==='Enter'))return; // let buttons and menus work normally
+  if(!modal.hidden&&e.key!=='Escape')return;
+  if(!modal.hidden&&e.key==='Escape'){const c=$('cancel');if(c){e.preventDefault();c.click();}return;}
+  if(e.key.startsWith('Arrow')||e.key===' '||e.key==='Enter')e.preventDefault(); if(e.repeat)return; kd(e.key);});
+addEventListener('keyup',e=>{if(KEYS.includes(e.key))ku(e.key);});
+addEventListener('blur',()=>{[...down].forEach(ku);});
+document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;let on=false;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);on=true;kd(k);});
+  const up=()=>{if(on){on=false;ku(k);}};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
+  b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat&&!on){on=true;kd(k);}}});
+  b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();up();}});
+  b.addEventListener('blur',up);});
+const G={paused:false,speed:1};
+function togglePause(){G.paused=!G.paused;$('pauseBtn').setAttribute('aria-pressed',String(G.paused));$('pauseBtn').textContent=G.paused?'Resume (P)':'Pause (P)';$('pausedOverlay').hidden=!G.paused;announce(G.paused?'Paused. Timers are stopped.':'Resumed.');if(G.paused)[...down].forEach(ku);}
+$('pauseBtn').addEventListener('click',togglePause);
+$('speedSel').addEventListener('change',e=>{G.speed=parseFloat(e.target.value);announce('Game speed: '+e.target.selectedOptions[0].textContent+'. Everything moves slower, so timing windows last longer.');});
+// embedded pages need a click before they get keys
+const stage=$('stage');
+function focusHint(){ $('focusHint').hidden=document.hasFocus()||!modal.hidden; }
+addEventListener('blur',()=>setTimeout(focusHint,50));addEventListener('focus',focusHint);
+$('focusHint').addEventListener('click',()=>{focusView();focusHint();});
+
+/* ================= text description of the scene and HUD ================= */
+function compass(th){const d=['north','northeast','east','southeast','south','southwest','west','northwest'];return d[Math.round(((th/(2*Math.PI))%1+1)%1*8)%8];}
+function areaName(x,z){
+  if(x<0){ if(z>=CUTW.z0&&z<=CUTW.z1&&x>CUTW.x0)return 'on the steep curb cut';
+    if(x>=PORCH.x0&&x<=PORCH.x1&&z>=PORCH.z0&&z<PORCH.z1)return 'on the porch at the top of the ramp';
+    if(x>=RAMP.x0&&x<=RAMP.x1&&z>=RAMP.z0&&z<=RAMP.z1)return 'on the ramp';
+    return 'on the west sidewalk (6-inch curb)'; }
+  if(x<8)return 'in the street';
+  if(z>=CUTE.z0&&z<=CUTE.z1&&x<CUTE.x1)return 'on the gentle curb cut';
+  return 'on the east sidewalk (4-inch curb)';
+}
+function describeScene(){
+  const p=[];
+  const sp=Math.abs(S.v)<0.05?'stopped':`rolling ${S.v<0?'backward ':''}${Math.abs(S.v).toFixed(1)} meters per second`;
+  p.push(`Dana is ${areaName(S.x,S.z)}, facing ${compass(S.th)}, ${sp}.`);
+  // nearest ring
+  let best=null,bd=1e9;for(const s of ST){const d=Math.hypot(S.x-s.at[0],S.z-s.at[1]);if(d<bd){bd=d;best=s;}}
+  if(best&&!station){const ang=Math.atan2(best.at[0]-S.x,best.at[1]-S.z);const rel=((ang-S.th+3*Math.PI)%(2*Math.PI))-Math.PI;
+    const dir=Math.abs(rel)<0.4?'ahead':Math.abs(rel)>2.7?'behind':rel>0?'to the right':'to the left';
+    p.push(bd<1.6?`She is at ring ${best.n}, ${best.name}.`:`Nearest ring: ${best.n}, ${best.name}, about ${Math.round(bd)} meters ${dir}.`);}
+  const hd=S.hand; p.push(`Hands: ${hd.ph==='push'?'pushing':hd.ph==='ready'?'back on the rims, ready':'drifting back'}.`);
+  if(S.phi>0.02)p.push(`Casters up, tilt ${Math.round(S.phi/D)} degrees${SK.wheelie&&S.popMode==='wheelie'?(S.phi<0.13?', below the balance point':S.phi<=0.29?', at the balance point':', past the balance point, pull back'):''}.`);
+  else if(S.hc>S.hr+0.03)p.push('Casters are up on the curb; rear wheels are below it.');
+  else p.push('All four wheels down.');
+  if(down.has('f'))p.push('Leaning forward.');
+  if(station){
+    const id=station.id;
+    if(id==='push'){const L=S.strokes.length?S.strokes.reduce((a,b)=>a+b,0)/S.strokes.length:0;p.push(`${S.pushes} of 9 pushes, average stroke ${Math.round(L)} degrees, ${Math.max(0,Math.round(-8-S.z))} meters to the finish.`);}
+    if(id==='wheelie')p.push(station.stage==='pop'?'Step: pop a wheelie.':station.stage==='hold'?`Balanced ${station.hold.toFixed(1)} of 4 seconds.`:`Glided ${station.glide.toFixed(1)} of 2.5 meters.`);
+    if(id==='rampUp')p.push(`Up the ramp ${Math.round(clamp((1.6-S.z)/7.9,0,1)*100)} percent.`);
+    if(id==='rampDown')p.push(station.phase==='stop'?`Stop on the red line: ${(S.z+3).toFixed(1)} meters from it, speed limit 1.45.`:'Roll to the bottom, still under the speed limit.');
+    if(id==='curbUpStat'){const c=casterXZ();p.push(`Casters ${Math.round((8-c[0])*100/2.54)} inches from the curb face. Step: ${station.step}.`);}
+    if(id==='curbUpMom'){const c=casterXZ(),v=Math.max(0.01,S.v),d=c[0],hi=0.8*v,lo=0.1*v;p.push(`Casters ${d.toFixed(1)} meters from the curb. ${S.phi>0.02||S.hc>S.hr+0.03?'':d>hi?'Not yet: keep rolling.':d>=lo?'Pop now (Space): in the window.':'Too late to pop.'} ${v>=0.7?'Speed is enough.':'Need more speed (0.7).'}`);}
+    if(id==='curbDownBack'||id==='curbDownWheelie')p.push(`Wheels ${Math.round(alignToX(S.th))} degrees off square to the curb (need 9 or less).`);
+    if(id==='cutDown')p.push('Keep the casters up all the way down the cut.');
+  }
+  if(G.paused)p.push('The game is paused.');
+  return p.join(' ');
+}
+let descT=0,lastDesc='';
+function describeTick(dtR){descT+=dtR;if(descT<0.5)return;descT=0;const d=describeScene();if(d!==lastDesc){lastDesc=d;$('sceneDesc').textContent=d;}}
+function runAxe(){const old=document.querySelector('.a11y-report');if(old)old.remove();
+  const btn=$('axeBtn');if(btn){btn.disabled=true;btn.textContent='Checking…';}
+  const done=()=>{if(btn){btn.disabled=false;btn.textContent='Run accessibility check';}};
+  const go=()=>window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}).then(r=>{done();
+    const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+    const lines=['axe-core '+window.axe.version+' · '+document.title+' · '+new Date().toLocaleString(),'Violations: '+r.violations.length+' · Passed rules: '+r.passes.length+' · Needs review: '+r.incomplete.length];
+    r.violations.forEach(v=>{lines.push('VIOLATION '+v.id+' ('+v.impact+'): '+v.help);v.nodes.slice(0,6).forEach(n=>lines.push('  - '+n.target.join(' ')+' :: '+(n.failureSummary||'').replace(/\s+/g,' ').slice(0,220)));});
+    r.incomplete.forEach(v=>lines.push('REVIEW '+v.id+': '+v.help+' · '+v.nodes.length+' element(s): '+v.nodes.slice(0,4).map(n=>n.target.join(' ')).join(', ')));
+    const txt=lines.join('\n');const d=document.createElement('section');d.className='a11y-report';d.setAttribute('aria-labelledby','axeH');
+    d.innerHTML=`<h2 id="axeH" tabindex="-1">Accessibility check: ${r.violations.length} violation${r.violations.length===1?'':'s'}</h2>`+(r.violations.map(v=>`<p><b>${esc(v.id)}</b> (${esc(v.impact)}): ${esc(v.help)} · ${v.nodes.length} element(s)</p>`).join('')||'<p>No WCAG 2.1 A/AA violations found.</p>')+`<p>${r.incomplete.length} item(s) need manual review. Full results are below to copy.</p><label for="axeTxt">Full results (text)</label><textarea id="axeTxt" readonly rows="8" style="width:100%;font:12px/1.4 ui-monospace,monospace;color:var(--ink);background:var(--surface);border:1px solid var(--ctl-line,#666)">${esc(txt)}</textarea><p><button type="button" class="btn sm" id="axeCopy">Copy results</button> <button type="button" class="btn sm" id="axeClose">Close results</button></p>`;
+    document.body.appendChild(d);d.querySelector('#axeH').focus();announce('Accessibility check finished: '+r.violations.length+' violations.');
+    $('axeCopy').addEventListener('click',()=>{const t=$('axeTxt');t.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>announce('Results copied.'),()=>announce(ok?'Results copied.':'Select the text box and copy it.'));else announce(ok?'Results copied.':'Select the text box and copy it.');});
+    $('axeClose').addEventListener('click',()=>{d.remove();if(btn)btn.focus();});}).catch(e=>{done();announce('The accessibility checker failed: '+e.message);});
+  if(window.axe)return go();
+  const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.7.2/axe.min.js';sc.onload=go;
+  sc.onerror=()=>{done();announce('Could not load the accessibility checker.');};document.head.appendChild(sc);}
+$('axeBtn').addEventListener('click',runAxe);
+
+/* ================= loop ================= */
+let last=performance.now();
+let lastPrompt='';
+function frame(now){
+  const dtR=Math.min(0.05,(now-last)/1000); last=now; const dt=G.paused?0:dtR*G.speed;
+  if(modal.hidden&&!G.paused){stepChair(dt); if(station&&station.update)station.update(dt);}
+  updateCamera(dt);
+  drawScene();
+  const HS=W<600?0.68:1; ctx.save(); ctx.scale(HS,HS); const W0=W,H0=H; W=W/HS; H=H/HS;
+  drawStrokeGauge(); drawMinimap(); if(station&&station.hud)station.hud();
+  W=W0; H=H0; ctx.restore();
+  const s=nearStation(), pr=$('prompt');
+  const want=(!station&&s&&modal.hidden)?s.id+(s.needs&&!SK[s.needs]?'L':''):'';
+  if(want!==lastPrompt){lastPrompt=want;
+    if(want){const lock=s.needs&&!SK[s.needs];pr.innerHTML=lock?`Ring ${s.n} · ${s.name} · locked: needs wheelies from ring 2`:`Ring ${s.n} · ${s.name} <button type="button" id="pgo">Start ring ${s.n} (Enter)</button>`;pr.hidden=false;const b=$('pgo');if(b)b.onclick=()=>startStation(s);announce(lock?`At ring ${s.n}, ${s.name}. Locked until you learn wheelies at ring 2.`:`At ring ${s.n}, ${s.name}. Press Enter to start.`);}
+    else pr.hidden=true;}
+  describeTick(dtR);
+  requestAnimationFrame(frame);
+}
+buildWorld(); prepObjects(); resize(); addEventListener('resize',resize); if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
+S.hr=ground(S.x,S.z);S.hc=ground(...casterXZ());S.safe={x:S.x,z:S.z,th:S.th};
+renderSkills();
+openModal(`<p class="eyebrow">Wheelchair skills · free roam</p><h2>Meet Dana</h2>
+  <p>Dana, 34, has a complete T8 spinal cord injury (AIS A) with full use of both arms and hands. She’s practicing community wheelchair skills around the block before going out on her own.</p>
+  <div class="fact"><span class="k">How it works</span>Roll anywhere. Nine numbered rings mark skills from Chapter 11: push strokes, wheelies, ramps up and down, a steep curb cut, and curbs up and down four ways. Roll onto a ring and press Enter. Earn wheelies at ring 2 to pop them anywhere.</div>
+  <div class="fact"><span class="k">Controls</span>↑ push (hold for a long stroke) · ↓ brake or pull back · ← → steer · Space pop casters / wheelie · F lean forward · C camera</div>
+  <button type="button" class="btn" id="ok">Start rolling</button>`);
+$('ok').addEventListener('click',()=>{closeModal();});
+if(location.hash==='#a11ycheck')setTimeout(runAxe,1500);
+requestAnimationFrame(frame);
+window.__w={S,SK,DONE,ST,get station(){return station},beginStation,ground};
+})();
+</script>
+
+</body></html>
